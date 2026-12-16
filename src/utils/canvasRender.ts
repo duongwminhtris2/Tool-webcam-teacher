@@ -167,33 +167,44 @@ export function drawAnnotationItem(
     const baseRadius = 32 * item.scale * (w / 1000);
 
     if (item.stickerId === 'check' || item.stickerId === 'cross') {
-      // Bold classic teacher red checkmark / cross stamp
-      ctx.font = `900 ${baseRadius * 2.2}px "Be Vietnam Pro", sans-serif`;
+      // Bold classic teacher red checkmark / cross stamp with smooth rounded outline
+      ctx.font = `900 ${baseRadius * 2.1}px "Be Vietnam Pro", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.lineWidth = 6 * (w / 1000);
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(4, 6 * (w / 1000));
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
       ctx.strokeText(item.symbol, x, y);
       ctx.fillStyle = item.color;
       ctx.fillText(item.symbol, x, y);
     } else {
-      // Cute badge sticker with subtext
-      const badgeW = baseRadius * 3.1;
-      const badgeH = baseRadius * 1.6;
+      // Measure label FIRST so the rounded pill badge always fits the emoji + text cleanly
+      const fontSize = Math.max(15, baseRadius * 0.78);
+      ctx.font = `700 ${fontSize}px "Be Vietnam Pro", sans-serif`;
+      const label = item.subtext ? `${item.symbol} ${item.subtext}` : item.symbol;
+      const textW = ctx.measureText(label).width;
+      const padX = fontSize * 0.85;
+      const badgeH = fontSize * 1.95;
+      const badgeW = Math.max(textW + padX * 2, badgeH * 1.6);
+
+      // Keep badge inside canvas bounds
+      const margin = 10;
+      const clampedX = Math.min(Math.max(x, badgeW / 2 + margin), w - badgeW / 2 - margin);
+      const clampedY = Math.min(Math.max(y, badgeH / 2 + margin), h - badgeH / 2 - margin);
+
       ctx.fillStyle = item.bgColor;
       ctx.strokeStyle = item.color;
-      ctx.lineWidth = 3 * (w / 1000);
+      ctx.lineWidth = Math.max(2, 2.8 * (w / 1000));
       ctx.beginPath();
-      ctx.roundRect(x - badgeW / 2, y - badgeH / 2, badgeW, badgeH, badgeH / 2);
+      ctx.roundRect(clampedX - badgeW / 2, clampedY - badgeH / 2, badgeW, badgeH, badgeH / 2);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `700 ${baseRadius * 0.9}px "Be Vietnam Pro", sans-serif`;
       ctx.fillStyle = item.color;
-      const label = item.subtext ? `${item.symbol} ${item.subtext}` : item.symbol;
-      ctx.fillText(label, x, y + 1);
+      ctx.fillText(label, clampedX, clampedY + 1);
     }
   }
 
