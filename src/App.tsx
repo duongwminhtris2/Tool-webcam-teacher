@@ -19,6 +19,7 @@ import { StageCanvas } from './components/StageCanvas';
 import { AIGradingPanel } from './components/AIGradingPanel';
 import { SaveSubmissionModal } from './components/SaveSubmissionModal';
 import { GalleryDrawer } from './components/GalleryDrawer';
+import { AboutSupportModal } from './components/AboutSupportModal';
 import { generateSampleNotebookDataUrl } from './utils/sampleWorksheet';
 import { renderCompositeDataUrl } from './utils/canvasRender';
 import {
@@ -70,6 +71,7 @@ export default function App() {
   const [showAIPanel, setShowAIPanel] = useState(true);
   const [showGallery, setShowGallery] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [savePreviewUrl, setSavePreviewUrl] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -468,6 +470,7 @@ export default function App() {
         onQuickDownload={handleQuickDownload}
         onOpenSaveModal={handleOpenSaveModal}
         onToggleShortcuts={() => setShowShortcuts((s) => !s)}
+        onToggleAbout={() => setShowAbout(true)}
       />
 
       <div className="flex-1 flex min-h-0 overflow-hidden">
@@ -560,6 +563,9 @@ export default function App() {
           onClose={() => setShowGallery(false)}
         />
       )}
+
+      {/* About, Copyright & Support Modal */}
+      {showAbout && <AboutSupportModal onClose={() => setShowAbout(false)} />}
 
       {/* Shortcuts Modal */}
       {showShortcuts && (

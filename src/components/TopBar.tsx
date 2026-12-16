@@ -12,6 +12,7 @@ import {
   Upload,
   BookOpen,
   Download,
+  Heart,
   Keyboard,
   ZoomIn,
   ZoomOut,
@@ -42,6 +43,7 @@ interface TopBarProps {
   onQuickDownload: () => void;
   onOpenSaveModal: () => void;
   onToggleShortcuts: () => void;
+  onToggleAbout: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -69,6 +71,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onQuickDownload,
   onOpenSaveModal,
   onToggleShortcuts,
+  onToggleAbout,
 }) => {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -239,6 +242,15 @@ export const TopBar: React.FC<TopBarProps> = ({
               {savedCount}
             </span>
           )}
+        </button>
+
+        <button
+          onClick={onToggleAbout}
+          title="Giới thiệu, tác quyền & ủng hộ dự án"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 border border-pink-500/35 text-xs font-semibold transition cursor-pointer"
+        >
+          <Heart className="w-3.5 h-3.5 fill-pink-400 text-pink-400" />
+          <span className="hidden xl:inline">Ủng hộ</span>
         </button>
 
         <button
