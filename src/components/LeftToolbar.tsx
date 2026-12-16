@@ -90,24 +90,55 @@ export const LeftToolbar: React.FC<LeftToolbarProps> = ({
     <aside className="relative w-16 shrink-0 bg-slate-900/95 border-r border-slate-800 flex flex-col items-center py-2.5 gap-1.5 select-none z-20 overflow-y-auto">
       {/* Drawing & Grading Tools */}
       <div className="flex flex-col items-center gap-1 w-full px-1.5">
-        {toolButtons.map((btn) => {
+        {toolButtons.map((btn, idx) => {
           const isActive = activeTool === btn.id;
           return (
-            <button
-              key={btn.id}
-              onClick={() => {
-                onSelectTool(btn.id);
-                setOpenPopover(null);
-              }}
-              title={btn.label}
-              className={`w-11 h-10 rounded-xl flex items-center justify-center transition cursor-pointer ${
-                isActive
-                  ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/20'
-                  : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-              }`}
-            >
-              {btn.icon}
-            </button>
+            <React.Fragment key={btn.id}>
+              <button
+                onClick={() => {
+                  onSelectTool(btn.id);
+                  setOpenPopover(null);
+                }}
+                title={btn.label}
+                className={`w-11 h-10 rounded-xl flex items-center justify-center transition cursor-pointer ${
+                  isActive
+                    ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/20'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                {btn.icon}
+              </button>
+              {/* Quick Zoom +/- buttons right below the Hand (Pan) tool */}
+              {idx === 0 && (
+                <div className="flex items-center gap-0.5 w-11 justify-between my-0.5">
+                  <button
+                    onClick={() =>
+                      onUpdateAdjustments({
+                        zoom: Math.max(1, Number((adjustments.zoom - 0.25).toFixed(2))),
+                        ...(adjustments.zoom - 0.25 <= 1 ? { panX: 0, panY: 0 } : {}),
+                      })
+                    }
+                    disabled={adjustments.zoom <= 1}
+                    title="Thu nhỏ"
+                    className="w-5 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                  >
+                    <ZoomOut className="w-3 h-3" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      onUpdateAdjustments({
+                        zoom: Math.min(4, Number((adjustments.zoom + 0.25).toFixed(2))),
+                      })
+                    }
+                    disabled={adjustments.zoom >= 4}
+                    title="Phóng to"
+                    className="w-5 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                  >
+                    <ZoomIn className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+            </React.Fragment>
           );
         })}
 

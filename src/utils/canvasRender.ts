@@ -102,31 +102,64 @@ export function drawAnnotationItem(
       ctx.fill();
     }
   } else if (item.type === 'text') {
-    const x = item.x * w;
-    const y = item.y * h;
-    const pxSize = Math.max(16, item.fontSize * (w / 1000));
-    ctx.font = `700 ${pxSize}px "Be Vietnam Pro", sans-serif`;
-    const lines = item.text.split('\n');
-    const lineHeight = pxSize * 1.3;
+    const pxSize = Math.max(22, item.fontSize * 1.35 * (w / 1000));
+    ctx.font = `400 ${pxSize}px "Patrick Hand", cursive, sans-serif`;
 
-    // Soft white pill backdrop so teacher comment is readable over any handwriting
-    const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width), 40);
-    const padX = 12;
-    const padY = 8;
-    const boxH = lines.length * lineHeight + padY * 2;
-    const boxW = maxW + padX * 2;
+    const padX = Math.max(14, pxSize * 0.65);
+    const padY = Math.max(10, pxSize * 0.45);
+    const margin = Math.max(18, w * 0.025);
+    const maxTextWidth = Math.max(180, Math.min(w * 0.72, w - margin * 2 - padX * 2));
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    // Word-wrap each paragraph so long teacher comments never overflow off the notebook
+    const wrappedLines: string[] = [];
+    for (const rawPara of item.text.split('\n')) {
+      const words = rawPara.split(/\s+/).filter(Boolean);
+      if (words.length === 0) {
+        wrappedLines.push('');
+        continue;
+      }
+      let currentLine = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const candidate = `${currentLine} ${words[i]}`;
+        if (ctx.measureText(candidate).width <= maxTextWidth) {
+          currentLine = candidate;
+        } else {
+          wrappedLines.push(currentLine);
+          currentLine = words[i];
+        }
+      }
+      wrappedLines.push(currentLine);
+    }
+
+    const lineHeight = pxSize * 1.32;
+    const actualTextW = Math.max(
+      ...wrappedLines.map((l) => ctx.measureText(l).width),
+      60
+    );
+    const boxW = Math.min(actualTextW + padX * 2, w - margin * 2);
+    const boxH = wrappedLines.length * lineHeight + padY * 2;
+
+    // Clamp box inside canvas bounds so it never clips on the right or bottom edge
+    let boxX = item.x * w - padX;
+    let boxY = item.y * h - pxSize - padY * 0.5;
+    if (boxX + boxW > w - margin) boxX = w - margin - boxW;
+    if (boxX < margin) boxX = margin;
+    if (boxY + boxH > h - margin) boxY = h - margin - boxH;
+    if (boxY < margin) boxY = margin;
+
+    // Clean warm paper-tinted note card with subtle teacher-pen border
+    ctx.fillStyle = 'rgba(255, 253, 247, 0.92)';
     ctx.strokeStyle = item.color;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = Math.max(1.8, 2 * (w / 1000));
     ctx.beginPath();
-    ctx.roundRect(x - padX, y - pxSize - padY / 2, boxW, boxH, 10);
+    ctx.roundRect(boxX, boxY, boxW, boxH, 12);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = item.color;
-    lines.forEach((line, idx) => {
-      ctx.fillText(line, x, y + idx * lineHeight);
+    ctx.textBaseline = 'top';
+    wrappedLines.forEach((line, idx) => {
+      ctx.fillText(line, boxX + padX, boxY + padY + idx * lineHeight);
     });
   } else if (item.type === 'sticker') {
     const x = item.x * w;

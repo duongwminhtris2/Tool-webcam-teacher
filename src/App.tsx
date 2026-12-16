@@ -366,12 +366,12 @@ export default function App() {
         type: 'text',
         color: '#dc2626',
         fontSize: 22,
-        x: 0.08,
-        y: 0.86,
+        x: 0.14,
+        y: 0.8,
         text: comment,
       },
     ]);
-    showToast('Đã dán lời phê lên góc dưới trang vở!');
+    showToast('Đã dán lời phê viết tay lên trang vở!');
   };
 
   const handleToggleFullscreen = useCallback(() => {
@@ -440,6 +440,26 @@ export default function App() {
         onToggleFreeze={handleToggleFreeze}
         isFullscreen={isFullscreen}
         onToggleFullscreen={handleToggleFullscreen}
+        zoom={adjustments.zoom}
+        onZoomIn={() =>
+          setAdjustments((prev) => ({
+            ...prev,
+            zoom: Math.min(4, Number((prev.zoom + 0.25).toFixed(2))),
+          }))
+        }
+        onZoomOut={() =>
+          setAdjustments((prev) => {
+            const nextZoom = Math.max(1, Number((prev.zoom - 0.25).toFixed(2)));
+            return {
+              ...prev,
+              zoom: nextZoom,
+              ...(nextZoom <= 1 ? { panX: 0, panY: 0 } : {}),
+            };
+          })
+        }
+        onResetZoom={() =>
+          setAdjustments((prev) => ({ ...prev, zoom: 1, panX: 0, panY: 0 }))
+        }
         showAIPanel={showAIPanel}
         onToggleAIPanel={() => setShowAIPanel((s) => !s)}
         showGallery={showGallery}

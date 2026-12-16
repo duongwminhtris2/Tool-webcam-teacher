@@ -13,6 +13,8 @@ import {
   BookOpen,
   Download,
   Keyboard,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 
 interface TopBarProps {
@@ -28,6 +30,10 @@ interface TopBarProps {
   onToggleFreeze: () => void;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  zoom: number;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onResetZoom: () => void;
   showAIPanel: boolean;
   onToggleAIPanel: () => void;
   showGallery: boolean;
@@ -51,6 +57,10 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleFreeze,
   isFullscreen,
   onToggleFullscreen,
+  zoom,
+  onZoomIn,
+  onZoomOut,
+  onResetZoom,
   showAIPanel,
   onToggleAIPanel,
   showGallery,
@@ -238,6 +248,33 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <Keyboard className="w-4 h-4" />
         </button>
+
+        {/* Quick Zoom Controls right next to Fullscreen */}
+        <div className="flex items-center bg-slate-800/90 border border-slate-700/80 rounded-lg p-0.5">
+          <button
+            onClick={onZoomOut}
+            disabled={zoom <= 1}
+            title="Thu nhỏ"
+            className="p-1.5 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={onResetZoom}
+            title="Đặt lại phóng to 100% và vị trí ban đầu"
+            className="px-1.5 py-1 text-[11px] font-mono font-bold text-amber-300 hover:text-amber-200 min-w-[42px] text-center cursor-pointer"
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            onClick={onZoomIn}
+            disabled={zoom >= 4}
+            title="Phóng to (sau đó dùng công cụ Bàn tay để kéo)"
+            className="p-1.5 rounded-md text-slate-200 hover:bg-slate-700 disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+        </div>
 
         <button
           onClick={onToggleFullscreen}
