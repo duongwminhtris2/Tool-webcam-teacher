@@ -97,6 +97,13 @@ export interface AIFeedbackItem {
   explanation: string;
 }
 
+export type GeminiModelOption =
+  | 'auto'
+  | 'gemini-4-hydrogen'
+  | 'gemini-3.5-flash-lite'
+  | 'gemini-4-neon'
+  | 'gemini-3.1-flash-lite';
+
 export interface AIGradingResult {
   transcription: string;
   ratingTT27: RatingTT27;
@@ -105,6 +112,7 @@ export interface AIGradingResult {
   items: AIFeedbackItem[];
   teacherComments: string[];
   presentationNote: string;
+  modelUsed?: string;
 }
 
 export interface GradedSubmission {

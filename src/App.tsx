@@ -4,6 +4,7 @@ import {
   AIGradingResult,
   AnnotationItem,
   CameraAdjustments,
+  GeminiModelOption,
   GradeLevel,
   GradedSubmission,
   Point,
@@ -74,6 +75,7 @@ export default function App() {
 
   // AI Grading state
   const [apiKey, setApiKey] = useState<string>(() => getSavedApiKey());
+  const [modelPreference, setModelPreference] = useState<GeminiModelOption>('auto');
   const [subject, setSubject] = useState<SubjectType>('Toán');
   const [gradeLevel, setGradeLevel] = useState<GradeLevel>('Lớp 3');
   const [referenceAnswer, setReferenceAnswer] = useState('');
@@ -319,6 +321,7 @@ export default function App() {
         subject,
         gradeLevel,
         referenceAnswer,
+        modelPreference,
       });
       setAiResult(result);
     } catch (err) {
@@ -497,6 +500,8 @@ export default function App() {
               setApiKey(k);
               saveApiKey(k);
             }}
+            modelPreference={modelPreference}
+            onChangeModelPreference={setModelPreference}
             subject={subject}
             onChangeSubject={setSubject}
             gradeLevel={gradeLevel}

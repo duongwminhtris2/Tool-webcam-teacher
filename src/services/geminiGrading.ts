@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { AIGradingResult, GradeLevel, SubjectType } from '../types';
+import { AIGradingResult, GeminiModelOption, GradeLevel, SubjectType } from '../types';
 
 export interface GradeWithAIParams {
   apiKey: string;
@@ -7,7 +7,15 @@ export interface GradeWithAIParams {
   subject: SubjectType;
   gradeLevel: GradeLevel;
   referenceAnswer?: string;
+  modelPreference?: GeminiModelOption;
 }
+
+const FALLBACK_CHAIN = [
+  'gemini-4-hydrogen',
+  'gemini-3.5-flash-lite',
+  'gemini-4-neon',
+  'gemini-3.1-flash-lite',
+] as const;
 
 const GRADING_SCHEMA = {
   type: 'object',
@@ -72,8 +80,39 @@ const GRADING_SCHEMA = {
   ],
 };
 
+function isTransientOverloadError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return (
+    msg.includes('503') ||
+    msg.includes('429') ||
+    msg.includes('high demand') ||
+    msg.includes('unavailable') ||
+    msg.includes('overloaded') ||
+    msg.includes('resource_exhausted')
+  );
+}
+
+function formatFriendlyError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  const lower = raw.toLowerCase();
+  if (lower.includes('api key') || lower.includes('401') || lower.includes('403') || lower.includes('permission')) {
+    return 'API Key chưa hợp lệ hoặc chưa được bật quyền. Thầy/cô vui lòng kiểm tra lại Gemini API Key tại Google AI Studio.';
+  }
+  if (isTransientOverloadError(err)) {
+    return 'Máy chủ AI hiện đang quá tải tạm thời (503/429). Hệ thống đã thử các model dự phòng nhưng đều bận — thầy/cô hãy chờ 5–10 giây rồi bấm chấm lại nhé.';
+  }
+  return raw;
+}
+
 export async function gradeStudentWorkWithAI(params: GradeWithAIParams): Promise<AIGradingResult> {
-  const { apiKey, imageDataUrl, subject, gradeLevel, referenceAnswer } = params;
+  const {
+    apiKey,
+    imageDataUrl,
+    subject,
+    gradeLevel,
+    referenceAnswer,
+    modelPreference = 'auto',
+  } = params;
 
   const trimmedKey = apiKey.trim();
   if (!trimmedKey) {
@@ -107,29 +146,47 @@ Nguyên tắc quan trọng:
       : `- Không có đáp án riêng, hãy tự kiểm tra tính chính xác theo chương trình ${subject} ${gradeLevel}.`,
   ].join('\n');
 
-  const response = await ai.interactions.create({
-    model: 'gemini-4-hydrogen',
-    system_instruction: systemInstruction,
-    input: [
-      { type: 'text', text: userPrompt },
-      { type: 'image', data: base64Data, mime_type: mimeType },
-    ],
-    response_format: {
-      type: 'text',
-      mime_type: 'application/json',
-      schema: GRADING_SCHEMA,
-    },
-    store: false,
-  });
+  // Build list of models to try (auto tries full fallback chain; explicit model tries itself first, then fallbacks on 503)
+  const modelsToTry: string[] =
+    modelPreference === 'auto'
+      ? [...FALLBACK_CHAIN]
+      : [modelPreference, ...FALLBACK_CHAIN.filter((m) => m !== modelPreference)];
 
-  const text = response.output_text;
-  if (!text) {
-    throw new Error('AI không trả về kết quả. Vui lòng thử lại với ảnh rõ nét hơn.');
+  let lastError: unknown = null;
+
+  for (const model of modelsToTry) {
+    try {
+      const response = await ai.interactions.create({
+        model,
+        system_instruction: systemInstruction,
+        input: [
+          { type: 'text', text: userPrompt },
+          { type: 'image', data: base64Data, mime_type: mimeType },
+        ],
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: GRADING_SCHEMA,
+        },
+        store: false,
+      });
+
+      const text = response.output_text;
+      if (!text) {
+        throw new Error('AI không trả về kết quả. Vui lòng thử lại với ảnh rõ nét hơn.');
+      }
+
+      const parsed = JSON.parse(text) as AIGradingResult;
+      return { ...parsed, modelUsed: model };
+    } catch (err) {
+      lastError = err;
+      // Only fall back to the next model on temporary overload / rate-limit errors
+      if (isTransientOverloadError(err)) {
+        continue;
+      }
+      throw new Error(formatFriendlyError(err));
+    }
   }
 
-  try {
-    return JSON.parse(text) as AIGradingResult;
-  } catch {
-    throw new Error('Dữ liệu phản hồi từ AI chưa đúng định dạng. Vui lòng thử lại.');
-  }
+  throw new Error(formatFriendlyError(lastError));
 }

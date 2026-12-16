@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   AIGradingResult,
+  GeminiModelOption,
   GradeLevel,
   RATING_LABELS,
   SubjectType,
@@ -24,6 +25,8 @@ import {
 interface AIGradingPanelProps {
   apiKey: string;
   onChangeApiKey: (key: string) => void;
+  modelPreference: GeminiModelOption;
+  onChangeModelPreference: (m: GeminiModelOption) => void;
   subject: SubjectType;
   onChangeSubject: (s: SubjectType) => void;
   gradeLevel: GradeLevel;
@@ -49,9 +52,19 @@ const SUBJECTS: SubjectType[] = [
 
 const GRADES: GradeLevel[] = ['Lớp 1', 'Lớp 2', 'Lớp 3', 'Lớp 4', 'Lớp 5'];
 
+const MODEL_OPTIONS: { value: GeminiModelOption; label: string }[] = [
+  { value: 'auto', label: 'Tự động (tự chuyển model khi 503 quá tải)' },
+  { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (nhanh, ổn định)' },
+  { value: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (cân bằng)' },
+  { value: 'gemini-4-neon', label: 'Gemini 4 Neon (suy luận sâu)' },
+  { value: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (siêu nhẹ)' },
+];
+
 export const AIGradingPanel: React.FC<AIGradingPanelProps> = ({
   apiKey,
   onChangeApiKey,
+  modelPreference,
+  onChangeModelPreference,
   subject,
   onChangeSubject,
   gradeLevel,
@@ -138,6 +151,24 @@ export const AIGradingPanel: React.FC<AIGradingPanelProps> = ({
             Công cụ soi bài &amp; vẽ chấm vẫn chạy 100% offline không cần key. Khi có key, ảnh chỉ
             gửi trực tiếp tới Gemini để chấm bài và không lưu trên máy chủ.
           </p>
+        </div>
+
+        {/* Model Preference */}
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+            Mô hình AI chấm bài
+          </label>
+          <select
+            value={modelPreference}
+            onChange={(e) => onChangeModelPreference(e.target.value as GeminiModelOption)}
+            className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-violet-400"
+          >
+            {MODEL_OPTIONS.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Grade & Subject Selectors */}
@@ -233,6 +264,11 @@ export const AIGradingPanel: React.FC<AIGradingPanelProps> = ({
               {result.presentationNote && (
                 <p className="text-[11px] text-slate-400 italic">
                   ✍️ Trình bày: {result.presentationNote}
+                </p>
+              )}
+              {result.modelUsed && (
+                <p className="text-[10px] text-slate-500">
+                  Chấm bởi: <span className="font-mono text-slate-400">{result.modelUsed}</span>
                 </p>
               )}
             </div>
