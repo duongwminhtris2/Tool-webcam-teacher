@@ -87,7 +87,7 @@ export const LeftToolbar: React.FC<LeftToolbarProps> = ({
   ];
 
   return (
-    <aside className="relative w-16 shrink-0 bg-slate-900/95 border-r border-slate-800 flex flex-col items-center py-2.5 gap-1.5 select-none z-20 overflow-y-auto">
+    <aside className="relative w-13 sm:w-16 shrink-0 bg-slate-900/95 border-r border-slate-800 flex flex-col items-center py-2 sm:py-2.5 gap-1.5 select-none z-20 overflow-y-auto">
       {/* Drawing & Grading Tools */}
       <div className="flex flex-col items-center gap-1 w-full px-1.5">
         {toolButtons.map((btn, idx) => {
@@ -262,7 +262,7 @@ export const LeftToolbar: React.FC<LeftToolbarProps> = ({
 
       {/* Stickers Popover */}
       {openPopover === 'stickers' && (
-        <div className="fixed left-[72px] top-24 w-64 bg-slate-900/98 border border-slate-700 rounded-2xl shadow-2xl p-3.5 z-40 backdrop-blur-md">
+        <div className="fixed left-[58px] sm:left-[72px] top-20 sm:top-24 w-64 max-w-[calc(100vw-68px)] bg-slate-900/98 border border-slate-700 rounded-2xl shadow-2xl p-3.5 z-40 backdrop-blur-md">
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-bold text-white">Chọn dấu chấm &amp; Sticker</span>
             <button
@@ -313,7 +313,7 @@ export const LeftToolbar: React.FC<LeftToolbarProps> = ({
 
       {/* Camera Adjustments Popover */}
       {openPopover === 'camera' && (
-        <div className="fixed left-[72px] bottom-6 w-72 bg-slate-900/98 border border-slate-700 rounded-2xl shadow-2xl p-4 z-40 backdrop-blur-md space-y-4">
+        <div className="fixed left-[58px] sm:left-[72px] bottom-4 sm:bottom-6 w-72 max-w-[calc(100vw-68px)] max-h-[82dvh] overflow-y-auto bg-slate-900/98 border border-slate-700 rounded-2xl shadow-2xl p-4 z-40 backdrop-blur-md space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-white">Xử lý hình ảnh Máy soi bài</span>
             <button

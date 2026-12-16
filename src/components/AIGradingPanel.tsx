@@ -88,7 +88,13 @@ export const AIGradingPanel: React.FC<AIGradingPanelProps> = ({
   };
 
   return (
-    <aside className="w-80 sm:w-96 shrink-0 bg-slate-900 border-l border-slate-800 flex flex-col h-full z-20 overflow-hidden">
+    <>
+      {/* Backdrop on mobile / tablet overlay */}
+      <div
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-30 lg:hidden"
+      />
+      <aside className="fixed inset-y-0 right-0 w-full max-w-[360px] lg:static lg:w-96 lg:max-w-none shrink-0 bg-slate-900 border-l border-slate-800 flex flex-col h-full z-40 lg:z-20 overflow-hidden shadow-2xl lg:shadow-none">
       {/* Header */}
       <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/95">
         <div className="flex items-center gap-2">
@@ -358,5 +364,6 @@ export const AIGradingPanel: React.FC<AIGradingPanelProps> = ({
         )}
       </div>
     </aside>
+    </>
   );
 };

@@ -52,6 +52,7 @@ export default function App() {
   // Camera & source state
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [selectedCameraId, setSelectedCameraId] = useState<string>('');
+  const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [sourceMode, setSourceMode] = useState<'webcam' | 'image' | 'sample'>('webcam');
   const [staticImageUrl, setStaticImageUrl] = useState<string | null>(null);
   const [isFrozen, setIsFrozen] = useState(false);
@@ -66,9 +67,11 @@ export default function App() {
   const [activeSticker, setActiveSticker] = useState<StickerDef>(STICKERS[0]);
   const [annotations, setAnnotations] = useState<AnnotationItem[]>([]);
 
-  // Panels & Modals
+  // Panels & Modals — default closed on mobile/small tablets so camera gets full screen
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showAIPanel, setShowAIPanel] = useState(true);
+  const [showAIPanel, setShowAIPanel] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [showGallery, setShowGallery] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -122,7 +125,7 @@ export default function App() {
   }, []);
 
   const startCamera = useCallback(
-    async (deviceId?: string) => {
+    async (deviceId?: string, preferredFacing?: 'environment' | 'user') => {
       stopCamera();
       setCameraError(null);
 
@@ -134,9 +137,10 @@ export default function App() {
       }
 
       try {
+        const targetFacing = preferredFacing ?? facingMode;
         const videoConstraints: MediaTrackConstraints = deviceId
           ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-          : { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: 'environment' };
+          : { width: { ideal: 1920 }, height: { ideal: 1080 }, facingMode: targetFacing };
 
         let stream: MediaStream;
         try {
@@ -171,8 +175,18 @@ export default function App() {
         setCameraError(msg);
       }
     },
-    [enumerateCameras, stopCamera]
+    [enumerateCameras, facingMode, stopCamera]
   );
+
+  const handleSwitchFacingMode = () => {
+    const nextFacing = facingMode === 'environment' ? 'user' : 'environment';
+    setFacingMode(nextFacing);
+    setIsFrozen(false);
+    setFrozenImageUrl(null);
+    setSourceMode('webcam');
+    startCamera(undefined, nextFacing);
+    showToast(nextFacing === 'environment' ? 'Đã chuyển sang Camera sau' : 'Đã chuyển sang Camera trước');
+  };
 
   // Start camera on mount when in webcam mode
   useEffect(() => {
@@ -421,7 +435,7 @@ export default function App() {
   }, [handleToggleFreeze, handleToggleFullscreen]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
+    <div className="h-[100dvh] w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden">
       <TopBar
         cameras={cameras}
         selectedCameraId={selectedCameraId}
@@ -430,6 +444,7 @@ export default function App() {
           enumerateCameras();
           if (sourceMode === 'webcam') startCamera(selectedCameraId || undefined);
         }}
+        onSwitchFacingMode={handleSwitchFacingMode}
         sourceMode={sourceMode}
         onSwitchToWebcam={() => {
           setSourceMode('webcam');

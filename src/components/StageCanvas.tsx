@@ -280,7 +280,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
       : 'cursor-crosshair';
 
   return (
-    <div className="relative flex-1 bg-slate-950 overflow-hidden flex items-center justify-center p-2 sm:p-4">
+    <div className="relative flex-1 bg-slate-950 overflow-hidden flex items-center justify-center p-1 sm:p-4">
       {/* Subtle desk dot grid */}
       <div
         className="absolute inset-0 opacity-20 pointer-events-none"
@@ -290,11 +290,11 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
         }}
       />
 
-      {/* Zoomable / Pannable Stage Frame */}
+      {/* Zoomable / Pannable Stage Frame — flexible on mobile portrait, 16:10 max on desktop */}
       <div
         ref={containerRef}
         style={stageZoomTransform}
-        className="relative w-full h-full max-w-[1280px] max-h-[820px] aspect-[16/10] bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-800 flex items-center justify-center transition-transform duration-75"
+        className="relative w-full h-full sm:max-w-[1280px] sm:max-h-[820px] sm:aspect-[16/10] bg-slate-900 rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl border border-slate-800 flex items-center justify-center transition-transform duration-75"
       >
         {/* Live Webcam Video */}
         <video
